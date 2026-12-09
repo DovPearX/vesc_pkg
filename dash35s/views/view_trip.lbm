@@ -1,0 +1,25 @@
+@const-start
+
+(defun trip-draw (state) {
+    (var dist (u-dist-str))
+    (page-metric 22 66 "Distance" (ix state 0) dist font-32 colors-accent-aa)
+    (page-metric 254 66 "Estimated range" (ix state 1) dist font-32 colors-text-aa)
+    (page-metric 22 151 "Odometer" (ix state 2) dist font-24 colors-text-aa)
+    (page-metric 254 151 "Efficiency" (ix state 3) (u-eff-str) font-24 colors-text-aa)
+    (page-metric 22 236 "Energy used" (ix state 4) "Wh" font-24 colors-text-aa)
+    (page-metric 254 236 "Recovered" (ix state 5) "Wh" font-24 (second energy-palettes))
+})
+
+(defun page-trip (force) {
+    (var efficiency (if (> stats-km 0.1) (/ stats-wh stats-km) 0.0))
+    (var range-km (if (> efficiency 0.1)
+        (/ (* stats-battery-ah stats-battery-soc stats-vin) efficiency) 0.0))
+    (page-show (list (page-number (u-dist stats-km) "%.1f")
+        (if (> range-km 0.0) (page-number (u-dist range-km) "%.1f") "--")
+        (page-number (u-dist stats-odom) "%.1f")
+        (if (> efficiency 0.0)
+            (page-number (/ efficiency (if settings-units-metric 1.0 km-to-mi)) "%.1f") "--")
+        (page-number stats-wh "%.0f") (page-number stats-wh-chg "%.0f")) trip-draw force)
+})
+
+@const-end
